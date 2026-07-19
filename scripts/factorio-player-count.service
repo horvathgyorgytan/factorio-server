@@ -1,0 +1,8 @@
+[Unit]
+Description=Publish Factorio online-player count to MQTT
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/opt/factorio-server/.env
+ExecStart=/usr/bin/python3 /opt/factorio-server/scripts/player-count-publisher.py

@@ -1,0 +1,147 @@
+# =============================================================================
+# Home Assistant changes for the Factorio server.
+#
+# These are MERGE INSTRUCTIONS, not a drop-in package file. The HPBigBoy power
+# stack is split across three files in ha-config and each block below says
+# where it belongs. Applying this wrongly can stop HPBigBoy sleeping (costs
+# money) or let it sleep mid-game (loses progress), so follow the placement.
+#
+# Baseline that must not be broken:
+#   - binary_sensor.hpbigboy_keep_awake is a plain OR of the keep-awake signals
+#     and is the ONLY input to srv_hpbigboy_auto_shutdown.
+#   - srv_hpbigboy_auto_shutdown also runs on a time_pattern /30 self-heal, so
+#     ANY window where keep_awake is off is a window where the box can die.
+# =============================================================================
+
+
+# -----------------------------------------------------------------------------
+# 1) HELPERS  ->  create in the HA GUI (Settings > Devices & Services > Helpers)
+#                 or add to your helpers YAML.
+# -----------------------------------------------------------------------------
+input_boolean:
+  hpbigboy_factorio_wake_window:
+    name: HPBigBoy Factorio wake window
+    icon: mdi:cog-play
+    # Held ON for 15 min after a join attempt. Without this the /30 shutdown
+    # tick can kill the machine after WoL but BEFORE anyone has connected --
+    # at that moment there are zero players, so nothing else holds it awake.
+    initial: off
+
+
+# -----------------------------------------------------------------------------
+# 2) MQTT SENSOR  ->  configuration.yaml, under the existing `mqtt:` key
+#                     (merge into it; do not create a second `mqtt:` block)
+# -----------------------------------------------------------------------------
+mqtt:
+  sensor:
+    - name: "Factorio players online"
+      unique_id: factorio_players_online
+      state_topic: "factorio/players_online"
+      # Publisher fails closed and sends nothing on error, so the retained
+      # value simply goes stale rather than dropping to a false 0.
+      expire_after: 300
+      icon: mdi:account-group
+
+
+# -----------------------------------------------------------------------------
+# 3) TEMPLATE BINARY SENSORS  ->  configuration.yaml, in the existing
+#                                 `template:` -> `binary_sensor:` list,
+#                                 right next to hpbigboy_jellyfin_active
+# -----------------------------------------------------------------------------
+template:
+  - binary_sensor:
+      - name: HPBigBoy Factorio active
+        unique_id: hpbigboy_factorio_active
+        # 'unknown'/'unavailable' must NOT read as zero players. If the
+        # publisher dies mid-session we hold the machine awake and let the
+        # 6h "awake too long" notifier catch it -- the safe failure direction.
+        state: >
+          {{ states('sensor.factorio_players_online') | int(-1) != 0 }}
+        delay_off: "00:10:00"
+        icon: mdi:factory
+
+
+# -----------------------------------------------------------------------------
+# 4) REPLACE binary_sensor.hpbigboy_keep_awake
+#    ->  configuration.yaml around line 142 (unique_id: hpbigboy_keep_awake)
+#    Only the two new OR terms and two new icon branches are added.
+# -----------------------------------------------------------------------------
+#      - name: HPBigBoy Keep Awake
+#        unique_id: hpbigboy_keep_awake
+#        state: >
+#          {{ is_state('input_boolean.hpbigboy_backup_window', 'on') or
+#             is_state('input_boolean.hpbigboy_immich_active', 'on') or
+#             is_state('binary_sensor.hpbigboy_torrent_active', 'on') or
+#             is_state('binary_sensor.hpbigboy_jellyfin_active', 'on') or
+#             is_state('binary_sensor.hpbigboy_factorio_active', 'on') or
+#             is_state('input_boolean.hpbigboy_factorio_wake_window', 'on') or
+#             is_state('input_boolean.hpbigboy_manual_override', 'on') }}
+#        icon: >
+#          {% if is_state('input_boolean.hpbigboy_manual_override', 'on') %} mdi:shield-lock
+#          {% elif is_state('input_boolean.hpbigboy_backup_window', 'on') %} mdi:backup-restore
+#          {% elif is_state('binary_sensor.hpbigboy_factorio_active', 'on') %} mdi:factory
+#          {% elif is_state('input_boolean.hpbigboy_factorio_wake_window', 'on') %} mdi:cog-play
+#          {% elif is_state('binary_sensor.hpbigboy_torrent_active', 'on') %} mdi:cloud-download
+#          {% elif is_state('binary_sensor.hpbigboy_jellyfin_active', 'on') %} mdi:movie-play
+#          {% elif is_state('input_boolean.hpbigboy_immich_active', 'on') %} mdi:image-sync
+#          {% else %} mdi:power-sleep
+#          {% endif %}
+
+
+# -----------------------------------------------------------------------------
+# 5) NEW AUTOMATIONS  ->  append to automations.yaml
+# -----------------------------------------------------------------------------
+automation:
+  - id: srv_hpbigboy_factorio_cold_wake
+    alias: HPBigBoy – Factorio cold wake
+    description: >
+      UDP wake-catcher on the gateway LXC fires this when someone tries to join.
+      Sends WoL and opens a 15-min protection window. Modelled on
+      srv_hpbigboy_jellyfin_cold_wake. WoL to a running machine is harmless.
+    triggers:
+      - trigger: webhook
+        webhook_id: factorio_cold_wake
+        allowed_methods: [POST]
+        # The catcher lives on the LAN and calls HA from a LAN IP, so
+        # local_only stays true. The friend never reaches HA directly.
+        local_only: true
+    conditions: []
+    actions:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.hpbigboy_factorio_wake_window
+      - action: button.press
+        target:
+          entity_id: button.wake_on_lan_dc_4a_3e_70_2a_8f
+    mode: single
+
+  - id: srv_hpbigboy_factorio_wake_window_end
+    alias: HPBigBoy – Factorio wake window end
+    description: >
+      Closes the 15-min boot window. By then either players have connected
+      (binary_sensor.hpbigboy_factorio_active holds the machine) or nobody
+      came and the normal shutdown path should be allowed to run.
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.hpbigboy_factorio_wake_window
+        to: "on"
+        for: "00:15:00"
+    conditions: []
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.hpbigboy_factorio_wake_window
+    mode: single
+
+
+# -----------------------------------------------------------------------------
+# 6) EDIT srv_hpbigboy_stuck_awake  ->  automations.yaml (id at line ~1662)
+#    A 6h+ Factorio session is legitimate and must not page Gyuri.
+#    Add this condition to the existing conditions list:
+# -----------------------------------------------------------------------------
+#   - condition: state
+#     entity_id: binary_sensor.hpbigboy_factorio_active
+#     state: 'off'
+#
+#    ...and add Factorio to the notification message's holder list:
+#       Factorio={{ states('binary_sensor.hpbigboy_factorio_active') }},

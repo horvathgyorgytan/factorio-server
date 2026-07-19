@@ -1,0 +1,19 @@
+[Unit]
+Description=Factorio UDP wake-catcher and relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/opt/factorio-gateway/.env
+ExecStart=/usr/bin/python3 /opt/factorio-gateway/wake-catcher.py
+Restart=always
+RestartSec=10
+# Hardening: this service is reachable by the friend over Tailscale.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

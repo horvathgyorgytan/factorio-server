@@ -1,0 +1,33 @@
+{
+  "name": "Koka Factory",
+  "description": "Private co-op base. Space Age.",
+  "tags": ["space-age", "coop"],
+
+  "max_players": 4,
+
+  "_comment_visibility": "Both false: the server is reachable only over Tailscale, never advertised publicly and not even broadcast on the LAN. This is what keeps an unauthenticated UDP port off the open internet.",
+  "visibility": { "public": false, "lan": false },
+
+  "username": "",
+  "token": "",
+
+  "game_password": "",
+
+  "require_user_verification": true,
+  "max_upload_in_kilobytes_per_second": 0,
+  "max_upload_slots": 5,
+  "minimum_latency_in_ticks": 0,
+
+  "_comment_pause": "CRITICAL for the power plan. With auto_pause the sim costs ~0 CPU when nobody is connected, so an idle awake server is cheap and the 10-min sleep delay is not wasteful.",
+  "ignore_player_limit_for_returning_players": true,
+  "allow_commands": "admins-only",
+
+  "_comment_autosave": "10 min is the compromise: HPBigBoy can be shut down by the power automation, and stop_grace_period (120s) plus SIGTERM save covers a clean stop -- but autosaves are the backstop if the machine dies uncleanly (no UPS on this box).",
+  "autosave_interval": 10,
+  "autosave_slots": 10,
+  "afk_autokick_interval": 0,
+  "auto_pause": true,
+  "only_admins_can_pause_the_game": false,
+  "autosave_only_on_server": true,
+  "non_blocking_saving": true
+}
