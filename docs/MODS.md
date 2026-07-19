@@ -60,3 +60,53 @@ internal name from the URL:
 
 Adding a mod later is safe and easy. **Removing** one mid-save can corrupt the save, so
 the bar for adding is "do I actually want this", not "might be nice".
+
+---
+
+## How to add a mod (read this first — there is a trap)
+
+⚠️ **Factorio rewrites `data/mods/mod-list.json` itself.** The running server holds its own
+mod list in memory and writes it out on shutdown. So if you copy a new `mod-list.json` onto
+the server **while the container is running, your change is silently overwritten** — the file
+looks right until the server stops, then reverts. The mod simply never installs, with no error
+anywhere.
+
+Always **stop the container first**:
+
+```bash
+cd /opt/factorio-server
+docker compose stop                      # writes the save, releases mod-list.json
+python3 - <<'PY'
+import json
+p = "data/mods/mod-list.json"
+d = json.load(open(p))
+if not any(m["name"] == "MODNAME" for m in d["mods"]):
+    d["mods"].append({"name": "MODNAME", "enabled": True})
+    json.dump(d, open(p, "w"), indent=2)
+PY
+docker compose up -d                     # UPDATE_MODS_ON_START downloads it
+```
+
+Then verify it actually loaded — a missing dependency disables a mod without failing the boot:
+
+```bash
+docker compose logs --since 3m factorio | grep -iE "MODNAME|missing required|Disabling"
+```
+
+**Merge into the server's file, don't overwrite it with the repo copy.** The game's version
+carries `base` / `space-age` / `elevated-rails` / `quality` plus anything added in-game; a
+blind overwrite can silently disable things. The repo's `mods/mod-list.json` is the record of
+intent, not the live file.
+
+**Check dependencies before installing.** The updater fetches only what is listed, never
+transitive deps — that is what crash-looped the first boot (see flib / stdlib2 above).
+`https://mods.factorio.com/api/mods/<name>/full` shows the `dependencies` array; entries
+prefixed `?` are optional and can be ignored.
+
+**Adding a mod mid-save is safe. Removing one is not** — it can corrupt the save.
+
+### Installed 2026-07-19 (after first play session)
+
+| Mod | Version | Note |
+|---|---|---|
+| `qol_research` | 3.4.2 | Research-unlocked bonuses: movement speed, mining speed, inventory size, hand-crafting speed, reach. 217k downloads, by Aidiakapi. ⚠️ Its reach bonus **stacks with `far-reach`** — both are adjustable in mod settings if the combined range gets silly. Config tool: qol-research.aidiakapi.com |
