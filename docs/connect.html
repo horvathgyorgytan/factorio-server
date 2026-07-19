@@ -1,0 +1,350 @@
+<title>Koka Factory — How to Connect</title>
+
+<style>
+  :root {
+    --ground:  #EDEFF2;
+    --surface: #FFFFFF;
+    --sunk:    #E3E7EB;
+    --ink:     #131519;
+    --muted:   #5B6570;
+    --rule:    #D3D9DF;
+    --local:   #B45A06;
+    --local-bg:#FBEBD9;
+    --remote:  #17657C;
+    --remote-bg:#DDEDF2;
+    --warn:    #9A4A12;
+
+    --f-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --f-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+    --step: clamp(1rem, 0.6rem + 1.4vw, 1.5rem);
+    --measure: 66ch;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground:  #0F1317;
+      --surface: #161B21;
+      --sunk:    #1B2128;
+      --ink:     #E5EAEF;
+      --muted:   #8C99A6;
+      --rule:    #262F38;
+      --local:   #F0A23C;
+      --local-bg:#2A1F12;
+      --remote:  #5CB2CA;
+      --remote-bg:#12252C;
+      --warn:    #E0A46A;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:  #0F1317;
+    --surface: #161B21;
+    --sunk:    #1B2128;
+    --ink:     #E5EAEF;
+    --muted:   #8C99A6;
+    --rule:    #262F38;
+    --local:   #F0A23C;
+    --local-bg:#2A1F12;
+    --remote:  #5CB2CA;
+    --remote-bg:#12252C;
+    --warn:    #E0A46A;
+  }
+  :root[data-theme="light"] {
+    --ground:  #EDEFF2;
+    --surface: #FFFFFF;
+    --sunk:    #E3E7EB;
+    --ink:     #131519;
+    --muted:   #5B6570;
+    --rule:    #D3D9DF;
+    --local:   #B45A06;
+    --local-bg:#FBEBD9;
+    --remote:  #17657C;
+    --remote-bg:#DDEDF2;
+    --warn:    #9A4A12;
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--f-sans);
+    font-size: 17px;
+    line-height: 1.6;
+    margin: 0;
+    padding: clamp(1.25rem, 4vw, 3.5rem) var(--step) 5rem;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 60rem; margin: 0 auto; display: flex; flex-direction: column; gap: 2.75rem; }
+
+  /* ---------- masthead ---------- */
+  .mast { border-bottom: 3px solid var(--ink); padding-bottom: 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; }
+  .eyebrow {
+    font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.22em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  h1 {
+    font-size: clamp(2.1rem, 1.2rem + 3.6vw, 3.4rem);
+    line-height: 1.02; margin: 0; font-weight: 800; letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+  .standfirst { color: var(--muted); max-width: var(--measure); margin: 0; font-size: 1.02rem; }
+
+  /* ---------- quick reference ---------- */
+  .quickref { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+  .addr {
+    background: var(--surface); border: 1px solid var(--rule);
+    border-left: 5px solid var(--c); border-radius: 3px;
+    padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: 0.45rem;
+  }
+  .addr.local  { --c: var(--local); }
+  .addr.remote { --c: var(--remote); }
+  .addr .who {
+    font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--c); font-weight: 700;
+  }
+  .addr code {
+    font-family: var(--f-mono); font-size: clamp(1rem, 0.75rem + 0.8vw, 1.32rem);
+    font-weight: 700; letter-spacing: -0.01em; word-break: break-all;
+    font-variant-numeric: tabular-nums;
+  }
+  .addr .note { font-size: 0.86rem; color: var(--muted); }
+
+  /* ---------- sections ---------- */
+  section { display: flex; flex-direction: column; gap: 1rem; }
+  h2 {
+    font-size: clamp(1.3rem, 1.05rem + 0.85vw, 1.75rem); margin: 0; font-weight: 750;
+    letter-spacing: -0.015em; display: flex; align-items: baseline; gap: 0.7rem;
+    padding-bottom: 0.5rem; border-bottom: 1px solid var(--rule); text-wrap: balance;
+  }
+  h2 .tag {
+    font-family: var(--f-mono); font-size: 0.66rem; letter-spacing: 0.16em;
+    text-transform: uppercase; padding: 0.22em 0.55em; border-radius: 2px;
+    font-weight: 700; flex: none;
+  }
+  .tag.local  { color: var(--local);  background: var(--local-bg); }
+  .tag.remote { color: var(--remote); background: var(--remote-bg); }
+  h3 { font-size: 1.03rem; margin: 0.4rem 0 0; font-weight: 700; letter-spacing: -0.005em; }
+  p { margin: 0; max-width: var(--measure); }
+
+  ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 0.85rem; }
+  ol.steps > li {
+    counter-increment: s; position: relative; padding-left: 2.6rem; max-width: var(--measure);
+  }
+  ol.steps > li::before {
+    content: counter(s, decimal-leading-zero);
+    position: absolute; left: 0; top: 0.08em;
+    font-family: var(--f-mono); font-size: 0.78rem; font-weight: 700;
+    color: var(--acc, var(--muted)); letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .steps.local  { --acc: var(--local); }
+  .steps.remote { --acc: var(--remote); }
+
+  ul.checks { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+  ul.checks li { position: relative; padding-left: 1.6rem; max-width: var(--measure); }
+  ul.checks li::before {
+    content: ""; position: absolute; left: 0; top: 0.62em;
+    width: 0.55rem; height: 0.55rem; border: 2px solid var(--muted); border-radius: 1px;
+  }
+
+  kbd {
+    font-family: var(--f-mono); font-size: 0.86em; background: var(--sunk);
+    border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 3px;
+    padding: 0.1em 0.42em; white-space: nowrap;
+  }
+  code:not(.addr code) {
+    font-family: var(--f-mono); font-size: 0.88em; background: var(--sunk);
+    padding: 0.12em 0.36em; border-radius: 3px; word-break: break-word;
+  }
+  strong { font-weight: 700; }
+
+  .callout {
+    background: var(--surface); border: 1px solid var(--rule);
+    border-top: 3px solid var(--warn); border-radius: 3px;
+    padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: 0.55rem;
+  }
+  .callout .label {
+    font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--warn); font-weight: 700;
+  }
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 3px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; min-width: 34rem; font-size: 0.94rem; }
+  th, td { text-align: left; padding: 0.8rem 1rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th {
+    font-family: var(--f-mono); font-size: 0.66rem; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--muted); font-weight: 700; background: var(--sunk);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  td:first-child { font-weight: 650; }
+
+  footer {
+    border-top: 1px solid var(--rule); padding-top: 1.1rem;
+    font-size: 0.86rem; color: var(--muted); max-width: var(--measure);
+  }
+  a { color: var(--remote); text-underline-offset: 2px; }
+  a:focus-visible, li:focus-visible { outline: 2px solid var(--local); outline-offset: 3px; }
+</style>
+
+<div class="wrap">
+
+  <header class="mast">
+    <div class="eyebrow">Factorio 2.0.77 · Space Age · max 4 players</div>
+    <h1>Koka Factory — how to connect</h1>
+    <p class="standfirst">
+      The server lives on a machine that sleeps when nobody is playing, and it is not exposed to
+      the open internet. Both of those change how you join. Read the box that applies to you.
+    </p>
+  </header>
+
+  <div class="quickref">
+    <div class="addr local">
+      <span class="who">At home, on the LAN</span>
+      <code>192.168.0.42:34197</code>
+      <span class="note">Gyuri. Works on the house network.</span>
+    </div>
+    <div class="addr remote">
+      <span class="who">From anywhere else</span>
+      <code>100.94.194.113:34197</code>
+      <span class="note">Gábor. Needs Tailscale running first.</span>
+    </div>
+  </div>
+
+  <section>
+    <h2>Before either route works</h2>
+    <p>All four apply to both of us. Most failed joins are one of these.</p>
+    <ul class="checks">
+      <li><strong>You own the Space Age DLC.</strong> The server runs it, so a base-game
+        client cannot join at all. This is the one thing that can't be fixed from our side.</li>
+      <li><strong>Factorio is on version 2.0.77.</strong> A different version refuses the
+        handshake. If Steam has updated you to 2.1.x, roll back to the stable branch.</li>
+      <li><strong>You are signed in to factorio.com inside the game.</strong> The server
+        verifies accounts, and mod downloading needs it too. The Multiplayer screen prompts
+        you if you aren't.</li>
+      <li><strong>You type the address in by hand.</strong> The server is deliberately
+        hidden — it will never show up in the server browser list, on LAN or public.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="tag local">Route A</span> At home, on the LAN</h2>
+    <ol class="steps local">
+      <li>Open Factorio → <kbd>Play</kbd> → <kbd>Multiplayer</kbd>.</li>
+      <li>Choose <kbd>Connect to address</kbd> — the button underneath the browser list, not
+        the list itself.</li>
+      <li>Enter <code>192.168.0.42:34197</code> and connect.</li>
+      <li>If the game offers to download the server's mods, accept. It pulls all 18 from the
+        mod portal on its own.</li>
+    </ol>
+    <p>
+      Use <code>192.168.0.42</code> rather than the game server's own address. That first
+      address is the gateway, and going through it is what wakes the machine when it's asleep.
+    </p>
+  </section>
+
+  <section>
+    <h2><span class="tag remote">Route B</span> From outside the house</h2>
+    <p>
+      There is no port forwarding on the router and nothing published to the internet. Instead
+      you join a small private network — Tailscale — that puts your machine on the same virtual
+      LAN as the server. Nobody without an invite can reach it.
+    </p>
+
+    <h3>Gyuri does this once</h3>
+    <ol class="steps remote">
+      <li>Open the Tailscale admin console → <kbd>Users</kbd> → <kbd>Invite external user</kbd>.</li>
+      <li>Send the invite to Gábor's email.</li>
+    </ol>
+
+    <h3>Gábor does this once</h3>
+    <ol class="steps remote">
+      <li>Accept the emailed invite and create a Tailscale account if you don't have one.</li>
+      <li>Install Tailscale on the PC you play on — Windows, macOS and Linux are all fine.</li>
+      <li>Sign in and leave it running. A small tray icon means you're connected.</li>
+      <li>In Factorio: <kbd>Play</kbd> → <kbd>Multiplayer</kbd> → <kbd>Connect to address</kbd>.</li>
+      <li>Enter <code>100.94.194.113:34197</code> and connect.</li>
+      <li>Accept the mod download when the game offers it.</li>
+    </ol>
+    <p>
+      From then on, joining is just steps 4–5. Tailscale starts with your computer; if it isn't
+      running, the address simply won't respond.
+    </p>
+  </section>
+
+  <section>
+    <h2>The server sleeps — this is normal</h2>
+    <p>
+      The machine powers itself off about 15 minutes after the last player leaves, so it isn't
+      burning electricity overnight. Your first connection attempt is what wakes it up.
+    </p>
+    <div class="callout">
+      <span class="label">Expect this on the first try</span>
+      <p>
+        <strong>Your first attempt will fail.</strong> That attempt is the wake-up signal.
+        Wait about three minutes, then connect again — it works the second time.
+      </p>
+      <p>
+        Roughly: connect and fail, machine boots in ~2 minutes, playable ~3 minutes after you
+        first tried. If it's still refusing after five minutes, message Gyuri.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>If something goes wrong</h2>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>What you see</th><th>What it means</th><th>Fix</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Connection timed out</td>
+            <td>Server asleep, or Tailscale isn't running</td>
+            <td>Wait 3 min and retry. Remote: check the Tailscale tray icon first.</td>
+          </tr>
+          <tr>
+            <td>Mods mismatch</td>
+            <td>Your mod set differs from the server's</td>
+            <td>Accept the sync prompt. If it doesn't appear, sign in to factorio.com in-game.</td>
+          </tr>
+          <tr>
+            <td>Version mismatch</td>
+            <td>You aren't on 2.0.77</td>
+            <td>Switch Steam back to the stable branch — not experimental.</td>
+          </tr>
+          <tr>
+            <td>Server not in the list</td>
+            <td>Working as intended</td>
+            <td>The server is hidden. Use <em>Connect to address</em>.</td>
+          </tr>
+          <tr>
+            <td>Rejected / not authenticated</td>
+            <td>Not signed in to factorio.com</td>
+            <td>Sign in on the Multiplayer screen, then reconnect.</td>
+          </tr>
+          <tr>
+            <td>Missing Space Age</td>
+            <td>The DLC isn't on your account</td>
+            <td>Nothing we can do server-side — the DLC is required.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Two worlds exist</h2>
+    <p>
+      There are two saves — <code>gyuri</code> and <code>gaborgyuri</code> — and only one runs at
+      a time. Both were generated with 50% richer ore patches and a 50% larger starting area.
+      Gyuri can switch between them from the Factorio panel on his phone; it restarts the server,
+      so don't do it mid-session.
+    </p>
+  </section>
+
+  <footer>
+    Autosave runs every 10 minutes, and the world is saved automatically whenever the server
+    shuts down — including when it puts itself to sleep. Backups are taken every five days.
+  </footer>
+
+</div>
