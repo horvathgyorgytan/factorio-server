@@ -48,28 +48,32 @@ unit instead. This mistake was already made once with the Jellyfin nginx probe.
 | Gateway LXC | **104 on SmartDigital**, `192.168.0.42`, 1 core / 512 MB / 4 GB, `/dev/net/tun` passed through |
 | Tailscale | `factorio-gw` = `100.94.194.113`, advertising `192.168.0.0/24` |
 | Server address for players | the gateway — `192.168.0.42:34197` on LAN, or via Tailscale |
-| Save | `data/saves/kokafactory.zip` |
-| Backups | HPBigBoy's existing `*-*-1/5 04:00` vzdump job is `all 1` + `mode snapshot`, so LXC 103 is already covered correctly |
+| Saves | `gyuri` (active) and `gaborgyuri` — both ore richness ×1.5, starting area ×1.5 |
+| Backups | HPBigBoy's existing `*-*-1/5 04:00` vzdump job is `all 1` + `mode snapshot` — LXC 103 is already covered correctly, no change needed |
 
-### ⚠️ WoL is currently broken
+### WoL: works after a graceful shutdown
 
-HPBigBoy did not respond to Wake-on-LAN on 2026-07-19 (two attempts, ~9 min total);
-it had to be powered on by hand. **Until that is fixed the cold-wake half of this
-design cannot work** — the server runs fine while the machine is up, but nobody can
-wake it remotely. `input_boolean.hpbigboy_manual_override` is currently held ON to
-stop the box sleeping and stranding the server. Turn it off once WoL is repaired.
+Tested 2026-07-19 with two full shutdown/wake cycles: both direct WoL from
+SmartDigital and HA's own button woke the machine in ~102 s. Config is correct
+(`ethtool nic0` → `Wake-on: g`, MAC and broadcast both right).
 
-This also means the nightly 03:55 backup wake may have been silently failing — worth
-checking `sensor.hpbigboy_last_backup` against the actual files on `/backup-2tb-hdd`.
+The morning failure happened from a *different* starting state — most likely the
+machine had been hard powered off and the NIC had no standby power. **There is no
+UPS on HPBigBoy**, so a power blip produces exactly that state: WoL cannot wake it,
+and the nightly backup wake silently no-ops with no alert. That is the real
+argument for the deferred UPS purchase.
+
+Verified end to end: node shutdown → container writes the save (`Saving map` →
+`Goodbye`) → node boots → LXC and container auto-start healthy.
 
 ## Layout
 
 ```
 config/    server-settings.json, map-gen-settings.json  -> /factorio/config
 mods/      mod-list.json (names only; zips are downloaded, never committed)
-scripts/   RCON -> MQTT player-count publisher + systemd timer   (game LXC)
-gateway/   UDP wake-catcher/relay + systemd unit                 (gateway LXC)
-ha/        merge instructions for the Home Assistant side
+scripts/   status-publisher (RCON -> MQTT, 60s timer) + command-agent  (game LXC)
+gateway/   UDP wake-catcher/relay + systemd unit                       (gateway LXC)
+ha/        HA merge instructions + the mobile dashboard section
 docs/      mod research notes
 ```
 
@@ -80,11 +84,26 @@ docs/      mod research notes
 cd /opt/factorio-server && git pull && docker compose up -d
 ```
 
-First boot only: set `GENERATE_NEW_SAVE: "true"` in `docker-compose.yml`, start once,
-then set it back to `false`.
+### Creating a new map
+
+```bash
+cd /opt/factorio-server
+printf 'SAVE_NAME=%s\nGENERATE_NEW_SAVE=true\n' newmapname >> .env
+docker compose up -d          # generates, then hosts it
+# afterwards remove GENERATE_NEW_SAVE from .env
+```
 
 > **Map generation settings are permanent.** They are baked into the save at creation
-> and cannot be changed later. Finalise `config/map-gen-settings.json` before first boot.
+> and cannot be changed later. Finalise `config/map-gen-settings.json` first.
+
+### Switching saves
+
+Use the HA dashboard selector, or send MQTT directly:
+`mosquitto_pub -t factorio/cmd -m "load:gaborgyuri"` (also accepts `restart`).
+
+⚠️ `docker compose up -d` alone will NOT switch saves — see the comments in
+`scripts/command-agent.py`. Both `--force-recreate` and a sanitised environment
+are required, and getting either wrong fails *silently*.
 
 ## Secrets
 
@@ -98,9 +117,9 @@ start and the publisher reads that file directly.
 
 ## Backups
 
-The LXC is picked up by HPBigBoy's existing `*-*-1/5 04:00` vzdump job.
-**Set its backup mode to `snapshot`** — the default suspend mode would freeze the
-container mid-game if anyone is playing at 04:45.
+The LXC is picked up by HPBigBoy's existing `*-*-1/5 04:00` vzdump job, which is
+already `all 1` + `mode snapshot` — verified 2026-07-19, nothing to change. (Suspend
+mode would have frozen the container mid-game if anyone were playing at 04:45.)
 
 ## Migration
 
