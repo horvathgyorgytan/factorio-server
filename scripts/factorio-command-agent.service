@@ -1,0 +1,15 @@
+[Unit]
+Description=Factorio MQTT command agent (restart / save switching from HA)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/opt/factorio-server/.env
+Environment=FACTORIO_BASE=/opt/factorio-server
+ExecStart=/usr/bin/python3 /opt/factorio-server/scripts/command-agent.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

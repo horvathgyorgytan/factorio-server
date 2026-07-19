@@ -1,18 +1,18 @@
 {
-  "_comment": "Vanilla Space Age defaults. Map generation settings are BAKED IN at first save creation and cannot be changed afterwards -- decide before the first boot.",
+  "_comment": "Map generation settings are BAKED IN at save creation and cannot be changed afterwards. Gyuri's choice 2026-07-19: ore richness +50% and starting area +50%; everything else vanilla. richness scales ore PER TILE (patches are as common and as large as vanilla, just deeper), which is what 'richer ores' means -- raising frequency/size instead would change the exploration feel.",
   "terrain_segmentation": 1,
   "water": 1,
   "width": 0,
   "height": 0,
-  "starting_area": 1,
+  "starting_area": 1.5,
   "peaceful_mode": false,
   "autoplace_controls": {
-    "coal":        { "frequency": 1, "size": 1, "richness": 1 },
-    "stone":       { "frequency": 1, "size": 1, "richness": 1 },
-    "copper-ore":  { "frequency": 1, "size": 1, "richness": 1 },
-    "iron-ore":    { "frequency": 1, "size": 1, "richness": 1 },
-    "uranium-ore": { "frequency": 1, "size": 1, "richness": 1 },
-    "crude-oil":   { "frequency": 1, "size": 1, "richness": 1 },
+    "coal":        { "frequency": 1, "size": 1, "richness": 1.5 },
+    "stone":       { "frequency": 1, "size": 1, "richness": 1.5 },
+    "copper-ore":  { "frequency": 1, "size": 1, "richness": 1.5 },
+    "iron-ore":    { "frequency": 1, "size": 1, "richness": 1.5 },
+    "uranium-ore": { "frequency": 1, "size": 1, "richness": 1.5 },
+    "crude-oil":   { "frequency": 1, "size": 1, "richness": 1.5 },
     "trees":       { "frequency": 1, "size": 1, "richness": 1 },
     "enemy-base":  { "frequency": 1, "size": 1, "richness": 1 }
   }
