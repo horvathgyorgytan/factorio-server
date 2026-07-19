@@ -26,7 +26,7 @@ import time
 import urllib.request
 
 LISTEN_PORT = int(os.environ.get("LISTEN_PORT", "34197"))
-SERVER_HOST = os.environ.get("SERVER_HOST", "192.168.0.5")
+SERVER_HOST = os.environ.get("SERVER_HOST", "192.168.0.41")
 SERVER_PORT = int(os.environ.get("SERVER_PORT", "34197"))
 
 HA_WEBHOOK_URL = os.environ["HA_WEBHOOK_URL"]

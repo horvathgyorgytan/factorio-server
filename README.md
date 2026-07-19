@@ -40,6 +40,28 @@ Any packet to that port fires the wake webhook. A health check that sends a pack
 timer would wake HPBigBoy forever and it would never sleep again. Monitor the systemd
 unit instead. This mistake was already made once with the Jellyfin nginx probe.
 
+## Deployed state (2026-07-19)
+
+| Thing | Where |
+|---|---|
+| Game LXC | **103 on HPBigBoy**, `192.168.0.41`, 4 cores / 8 GB / 20 GB, pinned to NUMA node0 (`lxc.cgroup2.cpuset.cpus: 0-3,16-19`) |
+| Gateway LXC | **104 on SmartDigital**, `192.168.0.42`, 1 core / 512 MB / 4 GB, `/dev/net/tun` passed through |
+| Tailscale | `factorio-gw` = `100.94.194.113`, advertising `192.168.0.0/24` |
+| Server address for players | the gateway — `192.168.0.42:34197` on LAN, or via Tailscale |
+| Save | `data/saves/kokafactory.zip` |
+| Backups | HPBigBoy's existing `*-*-1/5 04:00` vzdump job is `all 1` + `mode snapshot`, so LXC 103 is already covered correctly |
+
+### ⚠️ WoL is currently broken
+
+HPBigBoy did not respond to Wake-on-LAN on 2026-07-19 (two attempts, ~9 min total);
+it had to be powered on by hand. **Until that is fixed the cold-wake half of this
+design cannot work** — the server runs fine while the machine is up, but nobody can
+wake it remotely. `input_boolean.hpbigboy_manual_override` is currently held ON to
+stop the box sleeping and stranding the server. Turn it off once WoL is repaired.
+
+This also means the nightly 03:55 backup wake may have been silently failing — worth
+checking `sensor.hpbigboy_last_backup` against the actual files on `/backup-2tb-hdd`.
+
 ## Layout
 
 ```

@@ -18,7 +18,10 @@ services:
       DLC_SPACE_AGE: "true"        # enables space-age, elevated-rails, quality
       UPDATE_MODS_ON_START: "true" # keeps the 2.0 mod set current on restart
       LOAD_LATEST_SAVE: "true"
-      GENERATE_NEW_SAVE: "false"   # flipped to true ONCE for the very first boot
+      # Set GENERATE_NEW_SAVE=true in .env for the very first boot only, then
+      # remove it. Leaving it on is harmless (it only acts when no save exists)
+      # but being explicit avoids nasty surprises after a botched restore.
+      GENERATE_NEW_SAVE: "${GENERATE_NEW_SAVE:-false}"
       SAVE_NAME: "kokafactory"
       USERNAME: "${USERNAME}"
       TOKEN: "${TOKEN}"
