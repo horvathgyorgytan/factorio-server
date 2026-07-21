@@ -231,14 +231,23 @@
       <li>Open Factorio → <kbd>Play</kbd> → <kbd>Multiplayer</kbd>.</li>
       <li>Choose <kbd>Connect to address</kbd> — the button underneath the browser list, not
         the list itself.</li>
-      <li>Enter <code>192.168.0.42:34197</code> and connect.</li>
+      <li><strong>If the server is already awake, enter <code>192.168.0.41:34197</code></strong>
+        (the game server directly) and connect.</li>
+      <li>If it's asleep, enter <code>192.168.0.42:34197</code> once to wake it, wait ~3 min,
+        then reconnect to <code>192.168.0.41</code>.</li>
       <li>If the game offers to download the server's mods, accept. It pulls all 18 from the
         mod portal on its own.</li>
     </ol>
-    <p>
-      Use <code>192.168.0.42</code> rather than the game server's own address. That first
-      address is the gateway, and going through it is what wakes the machine when it's asleep.
-    </p>
+    <div class="callout">
+      <span class="label">Use .41 on the LAN — it's ~100× faster</span>
+      <p>
+        <code>192.168.0.42</code> is the gateway: it wakes the machine, but it relays every
+        packet through a small always-on box, which caps the map download to about 1 MB/s.
+        <code>192.168.0.41</code> is the game server itself — a direct connection runs at full
+        gigabit, so the map loads in seconds. The only thing .41 can't do is wake a sleeping
+        server, which is why you hit .42 first when it's asleep.
+      </p>
+    </div>
   </section>
 
   <section>
