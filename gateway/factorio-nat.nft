@@ -1,0 +1,34 @@
+#!/usr/sbin/nft -f
+# Kernel-level DNAT for the Factorio game port on the gateway LXC (104 on
+# SmartDigital, 192.168.0.42). Replaces the single-threaded Python UDP relay,
+# which capped the map download at ~1 MB/s on the Celeron. Kernel forwarding
+# runs at line rate.
+#
+# Flow: client -> .42:34197  --DNAT-->  192.168.0.41:34197 (game LXC), with
+# masquerade so the reply hairpins back through the gateway and the client
+# keeps talking to a single address. A named counter records join packets so
+# the wake watcher (wake-watch.sh) can fire WoL when the server is asleep --
+# the DNAT alone can't wake a down host.
+#
+# Idempotent + isolated: only ever touches our own table `ip factorionat`,
+# never Tailscale's `ip nat`/filter tables. Loaded by factorio-nat.service
+# WITHOUT flushing the ruleset.
+
+# ensure-then-delete makes reloading safe whether or not the table exists yet
+table ip factorionat
+delete table ip factorionat
+
+table ip factorionat {
+    counter fjoin {
+    }
+
+    chain prerouting {
+        type nat hook prerouting priority dstnat; policy accept;
+        udp dport 34197 counter name "fjoin" dnat to 192.168.0.41:34197
+    }
+
+    chain postrouting {
+        type nat hook postrouting priority srcnat; policy accept;
+        ip daddr 192.168.0.41 udp dport 34197 masquerade
+    }
+}

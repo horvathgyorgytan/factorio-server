@@ -1,0 +1,13 @@
+[Unit]
+Description=Factorio kernel-DNAT rules for the gateway (game port -> game LXC)
+After=network-online.target tailscaled.service nftables.service
+Wants=network-online.target
+# Load after Tailscale so our isolated table sits alongside its rules.
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/nft -f /opt/factorio-gateway/factorio-nat.nft
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

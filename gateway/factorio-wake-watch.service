@@ -1,0 +1,15 @@
+[Unit]
+Description=Factorio wake-on-join watcher (nft counter -> HA WoL webhook)
+After=network-online.target factorio-nat.service
+Wants=network-online.target
+Requires=factorio-nat.service
+
+[Service]
+Type=simple
+ExecStart=/opt/factorio-gateway/wake-watch.sh
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

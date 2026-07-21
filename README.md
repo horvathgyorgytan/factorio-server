@@ -46,6 +46,7 @@ unit instead. This mistake was already made once with the Jellyfin nginx probe.
 |---|---|
 | Game LXC | **103 on HPBigBoy**, `192.168.0.41`, 4 cores / 8 GB / 20 GB, pinned to NUMA node0 (`lxc.cgroup2.cpuset.cpus: 0-3,16-19`) |
 | Gateway LXC | **104 on SmartDigital**, `192.168.0.42`, 1 core / 512 MB / 4 GB, `/dev/net/tun` passed through |
+| Gateway forwarding | **kernel nftables DNAT** (`gateway/factorio-nat.nft`) — line-rate; the old Python relay (`wake-catcher.py`) capped map DL at ~1 MB/s and is retired. Wake now via `wake-watch.sh` (nft counter → HA webhook) |
 | Tailscale | `factorio-gw` = `100.94.194.113`, advertising `192.168.0.0/24` |
 | Server address for players | the gateway — `192.168.0.42:34197` on LAN, or via Tailscale |
 | Saves | `gyuri` (active) and `gaborgyuri` — both ore richness ×1.5, starting area ×1.5 |

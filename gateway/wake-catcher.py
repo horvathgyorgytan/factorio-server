@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""UDP wake-catcher + relay for the Factorio server.
+"""[RETIRED 2026-07-21] UDP wake-catcher + relay for the Factorio server.
+
+Replaced by kernel-level nftables DNAT (factorio-nat.nft) + wake-watch.sh:
+the single-threaded Python data relay capped the map download at ~1 MB/s on
+the Celeron. Kept here for reference only; the service is disabled.
+
+ORIGINAL DOC:
+UDP wake-catcher + relay for the Factorio server.
 
 HPBigBoy sleeps. A sleeping machine answers nothing, so something always-on
 has to notice that someone is trying to join. This is the UDP equivalent of
