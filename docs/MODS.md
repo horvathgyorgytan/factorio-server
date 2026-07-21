@@ -110,3 +110,13 @@ prefixed `?` are optional and can be ignored.
 | Mod | Version | Note |
 |---|---|---|
 | `qol_research` | 3.4.2 | Research-unlocked bonuses: movement speed, mining speed, inventory size, hand-crafting speed, reach. 217k downloads, by Aidiakapi. ⚠️ Its reach bonus **stacks with `far-reach`** — both are adjustable in mod settings if the combined range gets silly. Config tool: qol-research.aidiakapi.com |
+
+### Installed 2026-07-21
+
+| Mod | Version | Note |
+|---|---|---|
+| `FNEI` | 0.4.6 | Recipe/item browser ("what makes this / what's it used for"). **Pinned to the 2.0 line: 0.4.7 requires `base >= 2.1.0`; the updater correctly picks 0.4.6 for our 2.0.77 server.** 356k downloads. |
+| `squeak-through-2` | 0.1.5 | Updated Squeak Through — walk through gaps between buildings. Successor to the original `Squeak Through` (which stalled at 1.1 and was dropped). Deps: `! Squeak Through` (incompatibility flag — we don't have the original) + optional `cargo-ships`. 266k downloads. |
+
+Both apply to **both saves** (`gyuri` + `gaborgyuri`) — mods are server-level, and adding
+a mod to an existing save is safe; each save picks them up when loaded.

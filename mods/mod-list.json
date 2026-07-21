@@ -24,6 +24,8 @@
     { "name": "bigger-artillery", "enabled": true },
     { "name": "YARM", "enabled": true },
     { "name": "Nanobots2", "enabled": true },
-    { "name": "qol_research", "enabled": true }
+    { "name": "qol_research", "enabled": true },
+    { "name": "FNEI", "enabled": true },
+    { "name": "squeak-through-2", "enabled": true }
   ]
 }
