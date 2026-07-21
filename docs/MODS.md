@@ -120,3 +120,17 @@ prefixed `?` are optional and can be ignored.
 
 Both apply to **both saves** (`gyuri` + `gaborgyuri`) — mods are server-level, and adding
 a mod to an existing save is safe; each save picks them up when loaded.
+
+### Installed 2026-07-21 (jetpack)
+
+| Mod | Version | Note |
+|---|---|---|
+| `jetpack` | 0.4.17 | Earendel's jetpack (armor-grid equipment, burns fuel to fly). 659k dl. Pinned to 2.0: latest needs `base >= 2.0.58` and we're on 2.0.77, so 0.4.17 is fine. |
+
+**Made available EARLY (both saves):** the mod has no startup setting for tech cost —
+gating is the `jetpack-1` research (default ~chemical-science era). So the `jetpack-1`
+technology was unlocked via RCON on **both** `gyuri` and `gaborgyuri`
+(`/sc game.forces.player.technologies["jetpack-1"].researched = true`). The recipe is
+early-craftable: **steel-plate ×10 + electronic-circuit ×10 + pipe ×10**. Tiers
+`jetpack-2/3/4` remain normal research upgrades (progression preserved).
+Any NEW save would need the same one-line unlock (tech unlock is per-save).
