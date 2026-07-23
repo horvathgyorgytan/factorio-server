@@ -18,7 +18,15 @@ services:
 
     environment:
       DLC_SPACE_AGE: "true"        # enables space-age, elevated-rails, quality
-      UPDATE_MODS_ON_START: "true" # keeps the 2.1 mod set current on restart
+      # PINNED OFF (2026-07-23). The image's mod-updater downloads each mod's
+      # newest release BY DATE, ignoring factorio_version. Two of our mods keep
+      # a parallel 2.0 line that is published *after* their 2.1 release
+      # (dqol-resource-monitor, more-infinite-research), so with this "true" the
+      # updater silently DOWNGRADES them to a 2.0 zip on every start and the
+      # server crash-loops ("Incompatible Factorio version"). Mods are therefore
+      # managed manually now — the zips in data/mods are the pinned 2.1 set.
+      # See docs/MODS.md "2.1 migration" for the fetch/reconcile method.
+      UPDATE_MODS_ON_START: "false"
       # Explicit save selection, not "load whatever is newest". The HA save
       # switcher writes SAVE_NAME into .env and restarts, so LOAD_LATEST_SAVE
       # must stay false or it would silently override the chosen save.

@@ -144,6 +144,40 @@ Moved the server from 2.0.77 stable to **2.1.12 experimental** (`factoriotools/f
 for 2.1 features needed on both `gyuri` and `gaborgyuri`. Every mod re-verified against the
 mod portal API for 2.1 compatibility.
 
+**✅ DONE & LIVE 2026-07-23.** Server is on 2.1.12, healthy, hosting `gyuri`; both `gyuri` and
+`gaborgyuri` were loaded once on 2.1.12 (applying the Space Age `2-1` save migrations) and
+re-saved, so both are now permanent 2.1 saves. Pre-migration backups (both saves + the old
+`mod-list.json` + `.env`) are on the game LXC under
+`/opt/factorio-server/backups-2.1-migration-20260723-*/`.
+
+#### ⚠️ Updater gotcha — why `UPDATE_MODS_ON_START` is now OFF
+
+The image's mod-updater downloads each mod's **newest release by DATE, ignoring
+`factorio_version`**. Two of our mods maintain a **parallel 2.0 line published *after* their
+2.1 release** — `dqol-resource-monitor` (2.0-line `1.6.5` is newer by date than 2.1 `1.7.1`)
+and `more-infinite-research` (2.0-line `2.4.9` newer by date than 2.1 `3.1.9`). With the
+updater on, it **downgraded both to their 2.0 zip on every start**, and the server crash-looped
+with `Incompatible Factorio version (current: 2.1, required: 2.0)`. It re-clobbered even after
+we placed the correct 2.1 zip, because it treats any mismatch-with-newest-by-date as "needs
+update".
+
+**Resolution:** `UPDATE_MODS_ON_START` is pinned **`false`** (see `docker-compose.yml`). Mods
+are now managed manually — the zips in `data/mods/` are the pinned 2.1 set. To reconcile the
+whole set to the correct highest-2.1 release (download missing/wrong, prune old versions), the
+method used was: for each enabled non-engine mod, query
+`https://mods.factorio.com/api/mods/<name>/full`, pick the highest `version` whose
+`info_json.factorio_version == "2.1"`, and download `download_url` with
+`?username=&token=` from `.env` **and a real `User-Agent` header** (the portal 403s the
+default Python UA). Adding a new mod later = drop its 2.1 zip in `data/mods/` + add it to
+`mod-list.json` (with the container stopped), no updater involved.
+
+**Pinned 2.1 versions installed 2026-07-23:** `dqol-resource-monitor 1.7.1`,
+`more-infinite-research 3.1.9`, `Nanobots3 5.9.0`, `flib 0.17.2`, `even-distribution 2.1.0`,
+`BottleneckLite 1.4.0`, `far-reach 2.1.0`, `AutoDeconstruct 1.1.1`, `textplates 0.8.0`,
+`Milestones 1.5.0`, `factoryplanner 2.1.6`, `RateCalculator 3.4.1`, `FactorySearch 1.15.0`,
+`informatron 0.5.0`, `blueprint-sandboxes 3.3.0`, `ModuleInserterEx 7.5.0`, `FNEI 0.4.7`,
+`squeak-through-2 0.2.0`, `jetpack 0.5.1`.
+
 **Direct-update mods (no action — the updater pulls a 2.1-compatible release on its own):**
 `flib`, `even-distribution`, `BottleneckLite`, `far-reach`, `AutoDeconstruct`, `textplates`,
 `Milestones`, `factoryplanner`, `RateCalculator`, `FactorySearch`, `informatron`,
@@ -212,19 +246,21 @@ save. Follow this in order, do not skip the backup/test-copy steps.
    copy.** Remove `stdlib2`, `bigger-artillery`, `YARM`, `Nanobots2`, `RecipeBook`,
    `qol_research`; add `more-infinite-research`, `Nanobots3`, `dqol-resource-monitor`. Keep
    `base`/`space-age`/`elevated-rails`/`quality`/`flib` and all the direct-update mods as-is.
-6. **Pull + start:**
+6. **Install the pinned 2.1 mod zips** (do NOT rely on the auto-updater — see the "Updater
+   gotcha" above; on the 2026-07-23 run it downgraded `dqol-resource-monitor` and
+   `more-infinite-research` to their 2.0 zips and crash-looped). Set `UPDATE_MODS_ON_START:
+   "false"` and reconcile every enabled non-engine mod to its highest 2.1 release with the
+   fetch method documented in the Updater-gotcha section, then start:
    ```bash
-   git pull   # gets the 2.1.12 image bump
    docker compose up -d
    ```
-   `UPDATE_MODS_ON_START` downloads the 2.1 versions of the existing mods plus the three new
-   ones.
 7. **Verify boot:**
    ```bash
-   docker compose logs --since 3m factorio | grep -iE "missing required|Disabling|error|Nanobots3|more-infinite-research|dqol-resource-monitor"
+   docker compose logs --since 3m factorio | grep -iE "incompatible|missing required|Disabling|error|Loading map|Hosting"
    ```
-   Confirm no crash-loop and that the three new mods actually loaded (a missing dependency
-   disables a mod silently without failing the boot).
+   Confirm no `Incompatible Factorio version` crash-loop, that the save loads and the server
+   reaches `Hosting game`. A missing dependency disables a mod silently without failing the
+   boot, so also confirm the three new mods loaded.
 8. **Configure MIR:** set the startup mod settings (enable player crafting-speed +
    walking-speed research, cheapen/cap as desired), restart, and optionally unlock those
    researches on both real saves via RCON per the MIR note above.
