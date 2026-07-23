@@ -5,8 +5,7 @@
     { "name": "elevated-rails", "enabled": true },
     { "name": "quality", "enabled": true },
 
-    { "_comment": "Library dependencies. The mod updater only fetches what is listed here, NOT transitive deps -- omitting these makes every dependent mod fail to load and the server crash-loops on start.", "name": "flib", "enabled": true },
-    { "name": "stdlib2", "enabled": true },
+    { "_comment": "Library dependency. The mod updater only fetches what is listed here, NOT transitive deps -- omitting this makes every dependent mod fail to load and the server crash-loops on start. flib is still required by Milestones/factoryplanner/RateCalculator/etc.; stdlib2 was removed (it was only a dep of Nanobots2, and Nanobots3 does not need it).", "name": "flib", "enabled": true },
 
     { "name": "even-distribution", "enabled": true },
     { "name": "BottleneckLite", "enabled": true },
@@ -16,15 +15,13 @@
     { "name": "Milestones", "enabled": true },
     { "name": "factoryplanner", "enabled": true },
     { "name": "RateCalculator", "enabled": true },
-    { "name": "RecipeBook", "enabled": true },
     { "name": "FactorySearch", "enabled": true },
     { "name": "informatron", "enabled": true },
     { "name": "blueprint-sandboxes", "enabled": true },
     { "name": "ModuleInserterEx", "enabled": true },
-    { "name": "bigger-artillery", "enabled": true },
-    { "name": "YARM", "enabled": true },
-    { "name": "Nanobots2", "enabled": true },
-    { "name": "qol_research", "enabled": true },
+    { "name": "more-infinite-research", "enabled": true },
+    { "name": "Nanobots3", "enabled": true },
+    { "name": "dqol-resource-monitor", "enabled": true },
     { "name": "FNEI", "enabled": true },
     { "name": "squeak-through-2", "enabled": true },
     { "name": "jetpack", "enabled": true }

@@ -1,7 +1,8 @@
 # Mod set — verification notes
 
-Target: **Factorio 2.0.77 headless (stable)** + Space Age.
-2.1.11 exists but is *experimental*; we pin to stable, so the mod tag we need is `2.0`.
+Target: **Factorio 2.1.12 headless (experimental)** + Space Age.
+Migrated 2026-07-23 from the 2.0.77 stable line, deliberately, for 2.1 features needed on
+both existing saves. So the mod tag we need is now `2.1`.
 
 Every name below was resolved against `https://mods.factorio.com/api/mods/<name>` and its
 release list inspected for a 2.0-compatible version. Names are the portal's **internal
@@ -134,3 +135,104 @@ technology was unlocked via RCON on **both** `gyuri` and `gaborgyuri`
 early-craftable: **steel-plate ×10 + electronic-circuit ×10 + pipe ×10**. Tiers
 `jetpack-2/3/4` remain normal research upgrades (progression preserved).
 Any NEW save would need the same one-line unlock (tech unlock is per-save).
+
+---
+
+### 2.1 migration (2026-07-23)
+
+Moved the server from 2.0.77 stable to **2.1.12 experimental** (`factoriotools/factorio:2.1.12`)
+for 2.1 features needed on both `gyuri` and `gaborgyuri`. Every mod re-verified against the
+mod portal API for 2.1 compatibility.
+
+**Direct-update mods (no action — the updater pulls a 2.1-compatible release on its own):**
+`flib`, `even-distribution`, `BottleneckLite`, `far-reach`, `AutoDeconstruct`, `textplates`,
+`Milestones`, `factoryplanner`, `RateCalculator`, `FactorySearch`, `informatron`,
+`blueprint-sandboxes`, `ModuleInserterEx`, `FNEI`, `squeak-through-2`, `jetpack`, plus the
+engine mods `base`/`space-age`/`elevated-rails`/`quality`.
+
+**Swaps (old mod has no 2.1 version → replaced):**
+
+| Old | New | Notes |
+|---|---|---|
+| `Nanobots2` | `Nanobots3` | "Nanobots: Early Bots 3.0", fv 2.1, deps only `base >= 2.1.0`. Flagged **incompatible** with `Nanobots2` — the two cannot coexist, so the old one must be removed in the same step the new one is added. |
+| `YARM` | `dqol-resource-monitor` | "Resource Monitor", fv 2.1, releases in the 1.7.x line. |
+| `qol_research` | `more-infinite-research` | "More Infinite Research" (MIR), 3.x line targets 2.1, requires `base >= 2.1.8`. Only 2.1 mod that still provides character crafting-speed and movement/walking-speed bonuses — see the MIR note below, the mechanism is different from `qol_research`. |
+| `RecipeBook` | *(dropped, no replacement)* | `FNEI` (already installed, has a 2.1 release) already covers recipe browsing — no gap. |
+| `stdlib2` | *(removed, orphaned dep)* | Was only a dependency of `Nanobots2`. `Nanobots3` does not need it, so it is dropped rather than replaced. |
+
+**Dropped — no 2.1 version and no 2.1 alternative:**
+
+- **`bigger-artillery`** ("Bigger Artillery"). Checked `bigger-artillery-balanced`,
+  `Make_Artillery_Great_Again`, and `AtomicArtillery2` as possible replacements — all are 2.0
+  only. No substitute exists, so it is dropped outright. ⚠️ It adds world entities/items (Big
+  Bertha turret + shells) — removing it **deletes any placed or crafted instances on load**,
+  on both saves.
+
+#### MIR (`more-infinite-research`) — mechanism note
+
+`qol_research` gave a flat, toggleable setting for crafting-speed / movement-speed bonuses.
+MIR does **not** work that way — it delivers the equivalent bonuses as **configurable
+repeatable research**, one tech per bonus, each enable/disable-able and tunable (cost,
+cap, per-level increment) via startup mod settings.
+
+Plan for parity with the old setup:
+1. In mod settings, enable just the two researches we actually want — player **crafting
+   speed** and **walking/movement speed**.
+2. Optionally disable the megabase-oriented productivity researches we don't need, to keep
+   the tech tree/UI clean.
+3. Cheapen those two researches (cost/scaling settings) so they're reachable early, similar
+   in spirit to how `qol_research`'s bonuses were just "on".
+4. Optionally unlock the (now-cheap) researches early on **both** `gyuri` and `gaborgyuri`
+   via RCON, the same pattern already used for `jetpack-1` above
+   (`/sc game.forces.player.technologies["<tech-name>"].researched = true`).
+
+### Live migration runbook (run when HPBigBoy is awake)
+
+⚠️ This is a save-breaking migration if done carelessly — six mods that only exist on 2.0
+auto-disable on 2.1 boot and their content (placed artillery, etc.) is dropped from the
+save. Follow this in order, do not skip the backup/test-copy steps.
+
+1. **Wake HPBigBoy** / confirm the game LXC `192.168.0.41` is reachable.
+2. **Stop the server:**
+   ```bash
+   cd /opt/factorio-server && docker compose stop
+   ```
+   This writes the save and releases `mod-list.json` — never edit that file while the
+   server is running, it overwrites your edit on shutdown (see "How to add a mod" above).
+3. **Back up BOTH saves first.** Copy `data/saves/gyuri.zip` and `data/saves/gaborgyuri.zip`
+   somewhere safe *before touching anything*. These saves are irreplaceable and HPBigBoy has
+   no UPS.
+4. **Test on a copy first.** Duplicate one save, e.g.:
+   ```bash
+   cp data/saves/gyuri.zip data/saves/test21.zip
+   ```
+   Point the server at it (`SAVE_NAME=test21` in `.env`) and bring it up on 2.1.12 with the
+   new mod set to confirm it boots clean and the save loads, before touching the real saves.
+5. **Merge the live `data/mods/mod-list.json` by hand — never overwrite it with the repo
+   copy.** Remove `stdlib2`, `bigger-artillery`, `YARM`, `Nanobots2`, `RecipeBook`,
+   `qol_research`; add `more-infinite-research`, `Nanobots3`, `dqol-resource-monitor`. Keep
+   `base`/`space-age`/`elevated-rails`/`quality`/`flib` and all the direct-update mods as-is.
+6. **Pull + start:**
+   ```bash
+   git pull   # gets the 2.1.12 image bump
+   docker compose up -d
+   ```
+   `UPDATE_MODS_ON_START` downloads the 2.1 versions of the existing mods plus the three new
+   ones.
+7. **Verify boot:**
+   ```bash
+   docker compose logs --since 3m factorio | grep -iE "missing required|Disabling|error|Nanobots3|more-infinite-research|dqol-resource-monitor"
+   ```
+   Confirm no crash-loop and that the three new mods actually loaded (a missing dependency
+   disables a mod silently without failing the boot).
+8. **Configure MIR:** set the startup mod settings (enable player crafting-speed +
+   walking-speed research, cheapen/cap as desired), restart, and optionally unlock those
+   researches on both real saves via RCON per the MIR note above.
+9. **Once the test copy is confirmed good:** delete `test21.zip` / the test save and restore
+   `SAVE_NAME` back to `gyuri` in `.env`.
+
+**⚠️ WARNING:** the plain `git pull && docker compose up -d` deploy one-liner from the
+README must **not** be used blindly for this migration. The mod-list surgery, save backup,
+and copy-test steps above are mandatory first — on 2.1 the six 2.0-only mods
+(`stdlib2`, `bigger-artillery`, `YARM`, `Nanobots2`, `RecipeBook`, `qol_research`)
+auto-disable on boot and their content is dropped from the save.

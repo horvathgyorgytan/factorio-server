@@ -1,9 +1,11 @@
 services:
   factorio:
-    # Pinned deliberately. 2.0.77 is the current STABLE headless release;
-    # 2.1.x is experimental. Never use :latest — a surprise version bump
-    # can break the mod set and desync clients mid-session.
-    image: factoriotools/factorio:2.0.77
+    # Pinned deliberately to 2.1.12 — the current experimental headless
+    # release (pushed 2026-07-21). Deliberately moved onto the 2.1
+    # experimental line for its features, needed on both existing saves.
+    # Still pinned to an EXACT version (never :latest or :2.1) — a surprise
+    # version bump can break the mod set and desync clients mid-session.
+    image: factoriotools/factorio:2.1.12
     container_name: factorio
     restart: unless-stopped
 
@@ -16,7 +18,7 @@ services:
 
     environment:
       DLC_SPACE_AGE: "true"        # enables space-age, elevated-rails, quality
-      UPDATE_MODS_ON_START: "true" # keeps the 2.0 mod set current on restart
+      UPDATE_MODS_ON_START: "true" # keeps the 2.1 mod set current on restart
       # Explicit save selection, not "load whatever is newest". The HA save
       # switcher writes SAVE_NAME into .env and restarts, so LOAD_LATEST_SAVE
       # must stay false or it would silently override the chosen save.
