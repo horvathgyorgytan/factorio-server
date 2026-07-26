@@ -24,6 +24,8 @@
     { "name": "dqol-resource-monitor", "enabled": true },
     { "name": "FNEI", "enabled": true },
     { "name": "squeak-through-2", "enabled": true },
-    { "name": "jetpack", "enabled": true }
+    { "name": "jetpack", "enabled": true },
+
+    { "_comment": "LOCAL mod, source in mods/quality-scaling-research/ -- NOT on the portal, so the updater can never fetch it. Build the zip by hand and copy it to every client; a client without the identical zip cannot join. See docs/MODS.md.", "name": "quality-scaling-research", "enabled": true }
   ]
 }

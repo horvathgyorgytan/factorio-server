@@ -1,0 +1,13 @@
+{
+  "name": "quality-scaling-research",
+  "version": "0.1.0",
+  "title": "Scaling Quality Research",
+  "author": "Gyuri",
+  "factorio_version": "2.1",
+  "description": "Six researches that make the vanilla quality modules progressively stronger. Each level adds 20% of the module's base quality effect, so a fully researched Quality module 3 gives +5.5% instead of +2.5%. The speed penalty stays at -5%. Only machines that actually have quality modules benefit. Science cost ramps from Nauvis packs up to promethium.",
+  "dependencies": [
+    "base >= 2.1.0",
+    "quality",
+    "? space-age"
+  ]
+}

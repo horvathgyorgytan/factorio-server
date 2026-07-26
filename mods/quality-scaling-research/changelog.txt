@@ -1,0 +1,7 @@
+---------------------------------------------------------------------------------------------------
+Version: 0.1.0
+Date: 2026-07-26
+  Features:
+    - Six research levels that scale the vanilla quality modules by +20% of their base effect each.
+    - Bonus applies to modules already installed in machines, with no re-crafting or swapping.
+    - Science cost ramps from Nauvis packs at level 1 to promethium at level 6.
