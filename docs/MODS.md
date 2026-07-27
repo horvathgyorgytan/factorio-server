@@ -275,41 +275,13 @@ auto-disable on boot and their content is dropped from the save.
 
 ---
 
-## Local mod: `quality-scaling-research` (built here, not from the portal)
+## Parked experiment: `quality-scaling-research`
 
-Source lives in this repo at `mods/quality-scaling-research/`. It is **not on the mod portal**,
-so the image's mod updater can never fetch or update it — the zip has to be built and copied by
-hand, and every client needs the identical zip or they cannot join.
+**NOT INSTALLED. Never deployed. Do not add it to `mod-list.json` without reading this.**
 
-**What it does:** six technologies that make the vanilla quality modules progressively stronger.
-Each level adds 20% of the module's base effect, so a fully researched Quality module 3 gives
-+5.5% instead of +2.5%. The −5% speed penalty is unchanged. Only machines that actually contain
-quality modules benefit. Science cost ramps from Nauvis packs at level 1 to promethium at level 6.
+An unfinished local mod that would make the vanilla quality modules scale with research.
+Source is parked at `experiments/quality-scaling-research/` — deliberately *outside* `mods/`
+so it cannot be picked up by anything that walks the mod directory. Status, design notes and
+how to resume it: `experiments/README.md`.
 
-**How it works, and why it looks odd if you go poking:** module effect values are startup
-prototype data — a running save can never change what a `quality-module-3` does (`LuaEntity::effects`
-is read-only). So the mod ships hidden, stronger copies of each module and a script swaps the copies
-into machines behind the scenes. A machine will therefore show `quality-module-3-qsr-4` in a script
-dump while displaying "Quality module 3" to the player. That is expected, not corruption.
-
-Loose items are always converted back to the real module (on mining, in player inventories, in
-chests) so they still stack and still work as crafting ingredients, and blueprints are rewritten
-back to the real module — otherwise the ghost would request an item that has no recipe.
-
-**Rebuild the zip after editing the source:**
-```bash
-cd mods && rm -rf /tmp/qsrpkg && mkdir -p /tmp/qsrpkg
-cp -r quality-scaling-research /tmp/qsrpkg/quality-scaling-research_0.1.0
-(cd /tmp/qsrpkg && zip -rq - quality-scaling-research_0.1.0) > quality-scaling-research_0.1.0.zip
-```
-Bump `version` in `info.json` **and** the directory name inside the zip together — Factorio matches
-them and refuses to load the mod if they disagree.
-
-**Install (server):** the container rewrites `mod-list.json` from memory on shutdown, so always
-`docker compose stop` first, then drop the zip in `data/mods/`, merge the `mod-list.json` entry,
-then `docker compose up -d`.
-
-**If anything ever looks stale** (modules not upgraded after a research), force a re-check:
-```
-/c remote.call("quality-scaling-research", "resweep")
-```
+It works and was tested, but Gyuri decided against having it in the game. Leave it parked.

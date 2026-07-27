@@ -8,6 +8,7 @@ config/server-adminlist.json
 # === Game state — lives on the host, not in git ===
 saves/
 mods/*.zip
+experiments/**/*.zip
 mods/mod-settings.dat
 temp/
 *.log
