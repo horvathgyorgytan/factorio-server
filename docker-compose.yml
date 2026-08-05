@@ -1,11 +1,11 @@
 services:
   factorio:
-    # Pinned deliberately to 2.1.12 — the current experimental headless
-    # release (pushed 2026-07-21). Deliberately moved onto the 2.1
+    # Pinned deliberately to 2.1.13 — the current experimental headless
+    # release (pushed 2026-08-05). Deliberately moved onto the 2.1
     # experimental line for its features, needed on both existing saves.
     # Still pinned to an EXACT version (never :latest or :2.1) — a surprise
     # version bump can break the mod set and desync clients mid-session.
-    image: factoriotools/factorio:2.1.12
+    image: factoriotools/factorio:2.1.13
     container_name: factorio
     restart: unless-stopped
 

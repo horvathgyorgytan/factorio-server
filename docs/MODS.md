@@ -275,6 +275,59 @@ auto-disable on boot and their content is dropped from the save.
 
 ---
 
+### 2.1.13 update (2026-08-05)
+
+Routine patch bump **2.1.12 → 2.1.13** (experimental line; stable is still 2.0.77). Same
+branch, so no mod-list surgery and no save migration drama — unlike the 2.0→2.1 move above.
+
+**Server:** `factoriotools/factorio:2.1.13` (image pushed 2026-08-05). Engine mods
+`base`/`space-age`/`elevated-rails`/`quality`/`recycler` all report 2.1.13.
+
+**Mods updated** (fetched manually — `UPDATE_MODS_ON_START` stays `false`, see the updater
+gotcha above; each downloaded with `?username=&token=` + a real `User-Agent`, **sha1 verified**
+against the portal, old zip pruned):
+
+| Mod | Old | New | Note |
+|---|---|---|---|
+| `AutoDeconstruct` | 1.1.1 | 1.1.2 | |
+| `factoryplanner` | 2.1.6 | 2.1.10 | now requires `base >= 2.1.12` — satisfied |
+| `more-infinite-research` | 3.1.9 | 3.2.3 | |
+
+The other 16 mods were already on their highest 2.1-compatible release. All 19 verified to
+still have a 2.1 release, and **no mod caps `base` below 2.1.13** (highest floor is
+factoryplanner's `>= 2.1.12`), which is what made this bump safe.
+
+Verified after: container `healthy`, zero `incompatible`/`missing required`/`Disabling` lines
+in the boot log, all 19 mods loaded, `gyuri.zip` loaded (map version `2.1.12-2`, migrates to
+2.1.13 on next write), `sensor.factorio_server_status` = `running`.
+
+Backup taken first (both saves + all mod zips + `mod-list.json` + `mod-settings.dat` + `.env`
++ `docker-compose.yml`) at
+`/opt/factorio-server/backups-2.1.13-update-20260805-195138/` on the game LXC.
+Rollback = restore that dir and re-pin the image to `2.1.12`.
+
+> **`gaborgyuri` was not loaded during this update.** It is still a 2.1.12-era save and will
+> apply its `2.1.13` migration the first time it is loaded — normal, but expect a slightly
+> longer first load and take the usual care before switching to it.
+
+#### ⚠️ Deploy reality: the game LXC is NOT deployed by `git pull`
+
+Discovered during this update. `/opt/factorio-server` on the game LXC is a git clone still
+sitting on the **initial commit** (`0d59278`, "Factorio 2.0 Space Age server setup") with
+`docker-compose.yml` **locally modified** and the live `scripts/` files **untracked**. Every
+change since has been made **in place on the LXC**, not pulled.
+
+So the README's `git pull && docker compose up -d` one-liner **does not describe reality** and
+would, if run today, conflict on `docker-compose.yml` and risk clobbering the working
+`command-agent.py` / `status-publisher.py`. This update therefore edited the compose file in
+place on the LXC and updated the repo separately as the record of intent.
+
+**Open cleanup (not done here):** reconcile the LXC clone with the repo — commit or discard the
+local drift, get the untracked scripts under version control, then fast-forward. Worth doing
+before anyone trusts the one-liner.
+
+---
+
 ## Parked experiment: `quality-scaling-research`
 
 **NOT INSTALLED. Never deployed. Do not add it to `mod-list.json` without reading this.**
