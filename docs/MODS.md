@@ -1,5 +1,42 @@
 # Mod set — verification notes
 
+> ## ⚠️ FRISSÍTVE 2026-08-20 — a lenti 2.0-s tábla TÖRTÉNELEM
+> A szerver **2.1.14 (experimental)** + Space Age, és a modkészlet azóta 2.1-es ágra váltott.
+> Az alábbi eredeti jegyzet a 2.0-s stabil ághoz készült; megőrizve, mert a
+> névfeloldási és helyettesítési tanulságok továbbra is érvényesek.
+>
+> ### Jelenleg telepített, ellenőrzött 2.1-es készlet (18)
+>
+> | Mod | Verzió | | Mod | Verzió |
+> |---|---|---|---|---|
+> | AutoDeconstruct | 1.1.2 | | flib | 0.17.2 |
+> | BottleneckLite | **1.4.1** | | informatron | 0.5.0 |
+> | FNEI | 0.4.7 | | jetpack | 0.5.1 |
+> | FactorySearch | 1.15.0 | | more-infinite-research | **3.2.11** |
+> | Milestones | **1.5.2** | | squeak-through-2 | 0.2.0 |
+> | ModuleInserterEx | 7.5.0 | | blueprint-sandboxes | 3.3.0 |
+> | Nanobots3 | 5.9.0 | | dqol-resource-monitor | **1.7.2** |
+> | RateCalculator | 3.4.1 | | even-distribution | 2.1.0 |
+> | factoryplanner | **2.1.11** | | far-reach | 2.1.0 |
+>
+> ### ⚠️ Hogyan kell frissíteni (és miért NEM az automata frissítővel)
+> `UPDATE_MODS_ON_START: "false"` **szándékos**. A beépített frissítő a legújabb
+> **dátumú** kiadást húzza, ami a párhuzamos 2.0-s ágat is karbantartó modoknál
+> (`dqol-resource-monitor`, `more-infinite-research`) **visszafelé lépteti** a verziót.
+>
+> A helyes menet: a portál API-jából (`https://mods.factorio.com/api/mods/<name>/full`)
+> kiszűrni azokat a kiadásokat, ahol `info_json.factorio_version == "2.1"`, és azok
+> közül a legmagasabb verziószámút venni.
+>
+> ⚠️ **A letöltési URL kiadás-azonosító hasht vár, NEM verziószámot.** A
+> `/download/<name>/<verzió>` alak 404-et ad; a helyes út az API `download_url`
+> mezőjéből jön: `/download/<name>/6a82838ec213aced43a5d085`. Hitelesítés:
+> `?username=<USERNAME>&token=<TOKEN>` a `.env`-ből.
+>
+> ⚠️ A Milestones 1.5.0 → 1.5.2 után a `milestones_compact_list` beállítás típusa
+> megváltozott, ezért az elmentett érték nem tölthető be és alapértelmezettre áll.
+
+
 Target: **Factorio 2.1.12 headless (experimental)** + Space Age.
 Migrated 2026-07-23 from the 2.0.77 stable line, deliberately, for 2.1 features needed on
 both existing saves. So the mod tag we need is now `2.1`.
