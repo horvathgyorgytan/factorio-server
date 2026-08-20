@@ -5,7 +5,7 @@ services:
     # experimental line for its features, needed on both existing saves.
     # Still pinned to an EXACT version (never :latest or :2.1) — a surprise
     # version bump can break the mod set and desync clients mid-session.
-    image: factoriotools/factorio:2.1.13
+    image: factoriotools/factorio:2.1.14
     container_name: factorio
     restart: unless-stopped
 

@@ -1,9 +1,24 @@
 # Factorio Server — Space Age co-op
 
-Private 2-player Factorio 2.0 + Space Age server for the Kóka homelab.
+Private 2-player Factorio **2.1.14** (experimental) + Space Age server for the Kóka homelab.
 
-- **Game host:** new LXC on **HPBigBoy** (192.168.0.5) — 2× Xeon E5-2630 v3
-- **Gateway host:** new LXC on **SmartDigital** (192.168.0.3) — Tailscale + UDP wake-catcher
+> ## ⚠️ ÁTKÖLTÖZÖTT — 2026-08-20
+> A szerver a **HPBigBoyról a G6-ra** került (HP EliteDesk 805 G6, Ryzen 3 PRO 4350GE, 64 GB).
+> Az IP **változatlan** (`192.168.0.41`), a Tailscale-azonosság is (`100.94.194.113`), tehát
+> a játékostársaknak nincs teendőjük.
+>
+> **Az alábbi „Wake / sleep flow" szakasz TÖRTÉNELEM, nem a jelenlegi működés.** A G6 mindig fut,
+> tehát nincs mit ébreszteni: a `factorio-wake-watch.service` **letiltva**. A `factorio-nat`
+> (kernel-DNAT a játékportra) továbbra is aktív és kell.
+>
+> ⚠️ Aki innen telepít újra: a konténer NUMA-rögzítést hozott a BigBoyról
+> (`lxc.cgroup2.cpuset.cpus: 0-3,16-19`), amitől a 8 magos G6-on **el sem indult**
+> (`Failed to set cpuset.cpus`). Törölni kell, és a `cores`-t 8-ról 4-re vinni.
+
+- **Game host:** LXC 141 on **G6** (192.168.0.6) — Ryzen 3 PRO 4350GE, 4c/8t
+  _(korábban: LXC 103 a HPBigBoyon, 2× Xeon E5-2630 v3)_
+- **Gateway host:** LXC 142 on **G6** — Tailscale subnet router (`192.168.0.0/24`)
+  _(korábban: LXC 104 a SmartDigitalon, Tailscale + UDP wake-catcher)_
 - **Access:** Tailscale only. No port forward, no change to the Kaon ISP router.
 
 ## Why this shape
