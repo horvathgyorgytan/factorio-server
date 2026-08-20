@@ -21,6 +21,19 @@ Private 2-player Factorio **2.1.14** (experimental) + Space Age server for the K
   _(korábban: LXC 104 a SmartDigitalon, Tailscale + UDP wake-catcher)_
 - **Access:** Tailscale only. No port forward, no change to the Kaon ISP router.
 
+## Repo és tükrözés
+
+- **Forgejo (elsődleges):** `ssh://git@192.168.0.30/gyuri/factorio-server.git`
+- **GitHub (tükör, csak lefelé):** `https://github.com/horvathgyorgytan/factorio-server`
+
+A tükör **szerveroldali push-mirror** a Forgejóban, „sync on push"-sal — sosem kell kézzel
+GitHubra pusholni, és **soha ne is szerkeszd ott**: a következő Forgejo-push felülírja.
+
+⚠️ 2026-08-20: ez a repo sokáig **kimaradt** mind a `push-all.sh`-ból, mind a tükrözésből
+(2026-07-19-én készült, de sosem lett bekötve). Az első tükör SSH-val lett felvéve, ami
+`Host key verification failed`-del bukott — a Forgejo konténerében nincs GitHub host-kulcs.
+**A működő forma HTTPS + Personal Access Token**, ahogy a másik három repónál is.
+
 ## Why this shape
 
 Factorio's UPS is bound to **single-core clock**, not cores or RAM. Measured options:
