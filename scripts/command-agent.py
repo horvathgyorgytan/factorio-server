@@ -18,6 +18,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 BASE = Path(os.environ.get("FACTORIO_BASE", "/opt/factorio-server"))
@@ -75,6 +76,24 @@ def handle(payload: str) -> None:
         log("cmd: restart")
         res = compose("restart")
         log(f"restart rc={res.returncode} {res.stderr.strip()[:200]}")
+        return
+
+    # 2026-12-11: idle stop from HA (30 min without players) + manual start.
+    # `stop` is graceful (SIGTERM -> Factorio saves; stop_grace_period 120s).
+    # The timestamp lets wake-local.sh ignore the leaving clients' last packets.
+    # `start` is a plain container start: same environment = same save.
+    if payload == "stop":
+        log("cmd: stop")
+        Path("/run/factorio-stopped-at").write_text(str(int(time.time())))
+        res = compose("stop")
+        log(f"stop rc={res.returncode} {res.stderr.strip()[:200]}")
+        return
+
+    if payload == "start":
+        log("cmd: start")
+        res = subprocess.run(["docker", "start", "factorio"],
+                             capture_output=True, text=True, timeout=120)
+        log(f"start rc={res.returncode} {res.stderr.strip()[:200]}")
         return
 
     if payload.startswith("load:"):
