@@ -114,14 +114,8 @@ def main() -> int:
     rc = 0
 
     # --- players: fail closed ---
-    # 2026-12-11: a STOPPED container (HA idle stop) is not a failure -- nobody
-    # can be online, so 0 is the truth. Only a running-but-silent server keeps
-    # the fail-closed "publish nothing" behaviour.
     try:
-        if container_state() in ("exited", "created"):
-            count = 0
-        else:
-            count = query_player_count()
+        count = query_player_count()
         mqtt_pub(TOPIC_PLAYERS, str(count))
     except Exception as exc:
         print(f"player count unavailable, publishing nothing: {exc}", file=sys.stderr)

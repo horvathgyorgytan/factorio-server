@@ -15,16 +15,6 @@ Private 2-player Factorio **2.1.14** (experimental) + Space Age server for the K
 > (`lxc.cgroup2.cpuset.cpus: 0-3,16-19`), amitől a 8 magos G6-on **el sem indult**
 > (`Failed to set cpuset.cpus`). Törölni kell, és a `cores`-t 8-ról 4-re vinni.
 
-> ## 💤 Üresjárati leállítás + ébresztés csatlakozásra — 2026-12-11
-> A HA (`game_servers_idle_stop`, `ha-config/packages/factorio.yaml`) **30 perc 0 játékos után leállítja**
-> a konténert (MQTT `stop` → `docker compose stop`, SIGTERM-re ment). **Csatlakozásra feléled:** a játék-LXC-ben
-> (CT 141) az `inet facwake` nft-tábla `fjoin` számlálója számolja az udp/34197 csomagokat (LAN és a gateway DNAT-ja
-> is), a `factorio-wake.service` (`scripts/wake-local.sh`) pedig `docker start factorio`-t ad, ha nő, miközben a
-> konténer áll (180 s türelmi idő a leállítás után). Mérve: csomagtól futásig ~20 s — a barát kliense addig
-> időtúllépést mutathat, **újrapróbálásra bejut**. Leállított konténernél a publisher **0** játékost küld (nem
-> hallgat). Új MQTT-parancsok: `stop`, `start`. A HA-ban `script.factorio_start` / `script.factorio_stop`.
-> ⚠️ Az Uptime Kuma (.15) a 27015-ös RCON-t figyeli → leállított szervernél „down” — pingre kell állítani.
-
 - **Game host:** LXC 141 on **G6** (192.168.0.6) — Ryzen 3 PRO 4350GE, 4c/8t
   _(korábban: LXC 103 a HPBigBoyon, 2× Xeon E5-2630 v3)_
 - **Gateway host:** LXC 142 on **G6** — Tailscale subnet router (`192.168.0.0/24`)
